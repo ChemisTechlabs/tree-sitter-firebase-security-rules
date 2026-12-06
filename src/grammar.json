@@ -164,8 +164,29 @@
           "type": "CHOICE",
           "members": [
             {
-              "type": "SYMBOL",
-              "name": "identifier"
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "identifier"
+                },
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "STRING",
+                        "value": ","
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "identifier"
+                      }
+                    ]
+                  }
+                }
+              ]
             },
             {
               "type": "BLANK"
@@ -1223,7 +1244,7 @@
                 "name": "key",
                 "content": {
                   "type": "SYMBOL",
-                  "name": "identifier"
+                  "name": "string"
                 }
               },
               {
@@ -1347,7 +1368,7 @@
       "value": 0,
       "content": {
         "type": "PATTERN",
-        "value": "[a-zA-Z\\s\\-\\_\\.]+"
+        "value": "[a-zA-Z\\s\\-_.]+"
       }
     },
     "identifier": {

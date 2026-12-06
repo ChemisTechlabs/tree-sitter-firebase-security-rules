@@ -18,28 +18,21 @@ module.exports = grammar({
     // service cloud.firestore { ... }
     service_definition: ($) => seq("service", $.service_name, $.service_block),
 
-    service_block: ($) =>
-      seq("{", repeat(choice($.match_definition, $.function_definition)), "}"),
+    service_block: ($) => seq("{", repeat(choice($.match_definition, $.function_definition)), "}"),
 
     // match /databases/{database}/documents { ... }
     // match /documents/{doc} { ... }
     match_definition: ($) => seq("match", $.path, $.match_block),
 
     match_block: ($) =>
-      seq(
-        "{",
-        repeat(
-          choice($.rule_definition, $.function_definition, $.match_definition),
-        ),
-        "}",
-      ),
+      seq("{", repeat(choice($.rule_definition, $.function_definition, $.match_definition)), "}"),
 
     // function myFunction(param1, param2) { ... }
     // function test() { ... }
-    function_definition: ($) =>
-      seq("function", $.identifier, $.argument_list, $.function_block),
+    function_definition: ($) => seq("function", $.identifier, $.argument_list, $.function_block),
 
-    argument_list: ($) => seq("(", optional($.identifier), ")"),
+    argument_list: ($) =>
+      seq("(", optional(seq($.identifier, repeat(seq(",", $.identifier)))), ")"),
 
     function_block: ($) => seq("{", repeat1($._statement), "}"),
 
@@ -50,17 +43,9 @@ module.exports = grammar({
     // allow update: if request.auth != null;
     // allow create, delete: if isAdmin() || canCreate();
     rule_definition: ($) =>
-      seq(
-        "allow",
-        seq($.action, repeat(seq(",", $.action))),
-        ":",
-        "if",
-        $._expression,
-        ";",
-      ),
+      seq("allow", seq($.action, repeat(seq(",", $.action))), ":", "if", $._expression, ";"),
 
-    action: () =>
-      choice("read", "write", "create", "update", "delete", "get", "list"),
+    action: () => choice("read", "write", "create", "update", "delete", "get", "list"),
 
     // any kind of expression
     _expression: ($) =>
@@ -137,11 +122,7 @@ module.exports = grammar({
     member_expression: ($) =>
       prec.left(
         14,
-        seq(
-          $._expression,
-          ".",
-          choice($.identifier, $.call_expression, $.index_expression),
-        ),
+        seq($._expression, ".", choice($.identifier, $.call_expression, $.index_expression)),
       ),
 
     // !foo()
@@ -164,10 +145,7 @@ module.exports = grammar({
 
     _binary_boolean: ($) =>
       choice(
-        prec.left(
-          8,
-          seq($._expression, choice(">", ">=", "<", "<="), $._expression),
-        ),
+        prec.left(8, seq($._expression, choice(">", ">=", "<", "<="), $._expression)),
         prec.left(7, seq($._expression, choice("==", "!="), $._expression)),
         prec.left(6, seq($._expression, "in", $._non_boolean_expression)),
         prec.left(5, seq($._expression, "is", $.type)),
@@ -180,17 +158,11 @@ module.exports = grammar({
       prec.left(2, seq($._expression, "?", $._expression, ":", $._expression)),
 
     // any kind of statement
-    _statement: ($) =>
-      choice(
-        $.variable_declaration,
-        $.variable_attribution,
-        $.return_statement,
-      ),
+    _statement: ($) => choice($.variable_declaration, $.variable_attribution, $.return_statement),
 
     // let foo = 1;
     // let bar = get();
-    variable_declaration: ($) =>
-      seq("let", $.identifier, "=", $._expression, ";"),
+    variable_declaration: ($) => seq("let", $.identifier, "=", $._expression, ";"),
 
     // foo = 2;
     variable_attribution: ($) => seq($.identifier, "=", $._expression, ";"),
@@ -210,8 +182,7 @@ module.exports = grammar({
       ),
 
     // primitive types
-    primitives: ($) =>
-      choice($.string, $.number, $.boolean, $.list, $.map, $.null),
+    primitives: ($) => choice($.string, $.number, $.boolean, $.list, $.map, $.null),
 
     // "string"
     string: () => /'[^']*'|"[^"]*"/,
@@ -239,14 +210,7 @@ module.exports = grammar({
         field("key", $.string),
         ":",
         field("value", $._expression),
-        repeat(
-          seq(
-            ",",
-            field("key", $.identifier),
-            ":",
-            field("value", $._expression),
-          ),
-        ),
+        repeat(seq(",", field("key", $.string), ":", field("value", $._expression))),
         optional(","),
       ),
 
@@ -271,11 +235,8 @@ module.exports = grammar({
 
     service_name: () => choice("cloud.firestore", "firebase.storage"),
 
-    segment_identifier: () => prec(0, /[a-zA-Z\s\-\_\.]+/),
+    segment_identifier: () => prec(0, /[a-zA-Z\s\-_.]+/),
     identifier: () => prec(0, /[a-zA-Z_][a-zA-Z0-9_]*/),
-    comment: () =>
-      token(
-        choice(seq("//", /.*/), seq("/*", /[^*]*\*+([^/*][^*]*\*+)*/, "/")),
-      ),
+    comment: () => token(choice(seq("//", /.*/), seq("/*", /[^*]*\*+([^/*][^*]*\*+)*/, "/"))),
   },
 });

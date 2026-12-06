@@ -9,7 +9,7 @@
     "named": true,
     "fields": {},
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": false,
       "types": [
         {
@@ -204,10 +204,6 @@
         "multiple": true,
         "required": true,
         "types": [
-          {
-            "type": "identifier",
-            "named": true
-          },
           {
             "type": "string",
             "named": true
@@ -1232,11 +1228,11 @@
   },
   {
     "type": "string",
-    "named": false
+    "named": true
   },
   {
     "type": "string",
-    "named": true
+    "named": false
   },
   {
     "type": "timestamp",
