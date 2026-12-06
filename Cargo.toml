@@ -1,14 +1,13 @@
 [package]
 name = "tree-sitter-firebase-rules"
 description = "Firebase Security Rules Grammar"
-version = "0.1.0"
-authors = ["Chemis Techlabs <gcaldas@chemis.tech>"]
-license = "BSD-2-Clause"
+version = "0.2.0"
+license = "BSD-3-Clause"
 readme = "README.md"
 keywords = ["incremental", "parsing", "tree-sitter", "firebase-rules"]
 categories = ["parser-implementations", "parsing", "text-editors"]
-repository = "https://github.com/chemistechlabs/tree-sitter-firebase-security-rules"
-edition = "2021"
+repository = "https://github.com/ChemisTechlabs/tree-sitter-firebase-security-rules"
+edition = "2024"
 autoexamples = false
 
 build = "bindings/rust/build.rs"

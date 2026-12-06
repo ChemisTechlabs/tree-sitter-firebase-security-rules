@@ -3,8 +3,8 @@ $(error Windows is not supported)
 endif
 
 LANGUAGE_NAME := tree-sitter-firebase-rules
-HOMEPAGE_URL := https://github.com/chemistechlabs/tree-sitter-firebase-security-rules
-VERSION := 0.1.0
+HOMEPAGE_URL := https://github.com/ChemisTechlabs/tree-sitter-firebase-security-rules
+VERSION := 0.2.0
 
 # repository
 SRC_DIR := src

@@ -11,8 +11,8 @@
     }
   ],
   "metadata": {
-    "version": "0.1.0",
-    "license": "BSD-2-Clause",
+    "version": "0.2.0",
+    "license": "BSD-3-Clause",
     "description": "Firebase Security Rules Grammar",
     "authors": [
       {
