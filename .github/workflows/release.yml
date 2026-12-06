@@ -31,7 +31,7 @@ jobs:
         with:
           node-version: 24
       - run: npm install
-      - run: npx tree-sitter build --wasm
+      - run: npx tree-sitter build --wasm -o tree-sitter-firebase-rules.wasm
       - uses: actions/upload-artifact@v6
         with:
           name: tree-sitter-firebase-rules.wasm
