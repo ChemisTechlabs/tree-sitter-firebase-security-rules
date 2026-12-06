@@ -207,11 +207,15 @@
           "value": "{"
         },
         {
-          "type": "REPEAT1",
+          "type": "REPEAT",
           "content": {
             "type": "SYMBOL",
-            "name": "_statement"
+            "name": "variable_declaration"
           }
+        },
+        {
+          "type": "SYMBOL",
+          "name": "return_statement"
         },
         {
           "type": "STRING",
@@ -269,16 +273,29 @@
           ]
         },
         {
-          "type": "STRING",
-          "value": ":"
-        },
-        {
-          "type": "STRING",
-          "value": "if"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_expression"
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": ":"
+                },
+                {
+                  "type": "STRING",
+                  "value": "if"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_expression"
+                }
+              ]
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
         },
         {
           "type": "STRING",
@@ -335,6 +352,10 @@
           },
           {
             "type": "SYMBOL",
+            "name": "path"
+          },
+          {
+            "type": "SYMBOL",
             "name": "parenthesized_expression"
           },
           {
@@ -364,47 +385,6 @@
         ]
       }
     },
-    "_boolean_expression": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "_unary_boolean"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_binary_boolean"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "identifier"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "boolean"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "parenthesized_expression"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "index_expression"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "call_expression"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "member_expression"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "ternary_expression"
-        }
-      ]
-    },
     "_non_boolean_expression": {
       "type": "PREC",
       "value": 2,
@@ -426,6 +406,10 @@
           {
             "type": "SYMBOL",
             "name": "primitives"
+          },
+          {
+            "type": "SYMBOL",
+            "name": "path"
           },
           {
             "type": "SYMBOL",
@@ -502,7 +486,7 @@
       "members": [
         {
           "type": "SYMBOL",
-          "name": "_range_item"
+          "name": "_non_boolean_expression"
         },
         {
           "type": "STRING",
@@ -510,32 +494,7 @@
         },
         {
           "type": "SYMBOL",
-          "name": "_range_item"
-        }
-      ]
-    },
-    "_range_item": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "number"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "identifier"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "call_expression"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "parenthesized_expression"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "member_expression"
+          "name": "_non_boolean_expression"
         }
       ]
     },
@@ -563,17 +522,8 @@
           "type": "CHOICE",
           "members": [
             {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "SYMBOL",
-                  "name": "_list"
-                },
-                {
-                  "type": "SYMBOL",
-                  "name": "path"
-                }
-              ]
+              "type": "SYMBOL",
+              "name": "_list"
             },
             {
               "type": "BLANK"
@@ -822,7 +772,7 @@
         },
         {
           "type": "PREC_LEFT",
-          "value": 6,
+          "value": 7,
           "content": {
             "type": "SEQ",
             "members": [
@@ -935,23 +885,6 @@
         ]
       }
     },
-    "_statement": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "variable_declaration"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "variable_attribution"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "return_statement"
-        }
-      ]
-    },
     "variable_declaration": {
       "type": "SEQ",
       "members": [
@@ -959,27 +892,6 @@
           "type": "STRING",
           "value": "let"
         },
-        {
-          "type": "SYMBOL",
-          "name": "identifier"
-        },
-        {
-          "type": "STRING",
-          "value": "="
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_expression"
-        },
-        {
-          "type": "STRING",
-          "value": ";"
-        }
-      ]
-    },
-    "variable_attribution": {
-      "type": "SEQ",
-      "members": [
         {
           "type": "SYMBOL",
           "name": "identifier"
@@ -1129,11 +1041,11 @@
     },
     "string": {
       "type": "PATTERN",
-      "value": "'[^']*'|\"[^\"]*\""
+      "value": "'([^'\\\\]|\\\\.)*'|\"([^\"\\\\]|\\\\.)*\""
     },
     "number": {
       "type": "PATTERN",
-      "value": "(\\d+|\\d+\\.\\d+)"
+      "value": "\\d+(\\.\\d+)?([eE][+-]?\\d+)?"
     },
     "boolean": {
       "type": "CHOICE",
@@ -1298,6 +1210,18 @@
               }
             ]
           }
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "STRING",
+              "value": ","
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
         }
       ]
     },
@@ -1307,6 +1231,10 @@
         {
           "type": "STRING",
           "value": "bool"
+        },
+        {
+          "type": "STRING",
+          "value": "bytes"
         },
         {
           "type": "STRING",
@@ -1368,7 +1296,7 @@
       "value": 0,
       "content": {
         "type": "PATTERN",
-        "value": "[a-zA-Z\\s\\-_.]+"
+        "value": "[a-zA-Z0-9\\-_.]+"
       }
     },
     "identifier": {
@@ -1428,7 +1356,12 @@
       "value": "\\s"
     }
   ],
-  "conflicts": [],
+  "conflicts": [
+    [
+      "path",
+      "path"
+    ]
+  ],
   "precedences": [],
   "externals": [],
   "inline": [],

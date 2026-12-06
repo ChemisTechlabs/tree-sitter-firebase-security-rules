@@ -9,6 +9,7 @@
 module.exports = grammar({
   name: "firebase_rules",
   extras: ($) => [$.comment, /\s/],
+  conflicts: ($) => [[$.path, $.path]],
   rules: {
     source_file: ($) => seq($.version_definition, $.service_definition),
 
@@ -34,7 +35,8 @@ module.exports = grammar({
     argument_list: ($) =>
       seq("(", optional(seq($.identifier, repeat(seq(",", $.identifier)))), ")"),
 
-    function_block: ($) => seq("{", repeat1($._statement), "}"),
+    // v2 functions: up to 10 `let` bindings, must end with a single `return`.
+    function_block: ($) => seq("{", repeat($.variable_declaration), $.return_statement, "}"),
 
     // return 1 is number;
     return_statement: ($) => seq("return", $._expression, ";"),
@@ -42,8 +44,14 @@ module.exports = grammar({
     // allow read: if true;
     // allow update: if request.auth != null;
     // allow create, delete: if isAdmin() || canCreate();
+    // allow read;  (condition-less allow is valid per the reference)
     rule_definition: ($) =>
-      seq("allow", seq($.action, repeat(seq(",", $.action))), ":", "if", $._expression, ";"),
+      seq(
+        "allow",
+        seq($.action, repeat(seq(",", $.action))),
+        optional(seq(":", "if", $._expression)),
+        ";",
+      ),
 
     action: () => choice("read", "write", "create", "update", "delete", "get", "list"),
 
@@ -54,6 +62,7 @@ module.exports = grammar({
         choice(
           $.identifier,
           $.primitives,
+          $.path,
           $.parenthesized_expression,
           $.index_expression,
           $.call_expression,
@@ -64,19 +73,6 @@ module.exports = grammar({
         ),
       ),
 
-    _boolean_expression: ($) =>
-      choice(
-        $._unary_boolean,
-        $._binary_boolean,
-        $.identifier,
-        $.boolean,
-        $.parenthesized_expression,
-        $.index_expression,
-        $.call_expression,
-        $.member_expression,
-        $.ternary_expression,
-      ),
-
     _non_boolean_expression: ($) =>
       prec(
         2,
@@ -85,6 +81,7 @@ module.exports = grammar({
           $._binary_non_boolean,
           $.identifier,
           $.primitives,
+          $.path,
           $.parenthesized_expression,
           $.index_expression,
           $.call_expression,
@@ -100,20 +97,12 @@ module.exports = grammar({
     index_expression: ($) =>
       seq($._expression, "[", choice($._expression, $.range_expression), "]"),
 
-    range_expression: ($) => seq($._range_item, ":", $._range_item),
-
-    _range_item: ($) =>
-      choice(
-        $.number,
-        $.identifier,
-        $.call_expression,
-        $.parenthesized_expression,
-        $.member_expression,
-      ),
+    // list[start:end]
+    range_expression: ($) => seq($._non_boolean_expression, ":", $._non_boolean_expression),
 
     // call()
     call_expression: ($) => seq($.identifier, $.parameter_list),
-    parameter_list: ($) => seq("(", optional(choice($._list, $.path)), ")"),
+    parameter_list: ($) => seq("(", optional($._list), ")"),
 
     // foo.bar
     // foo.call()
@@ -147,7 +136,7 @@ module.exports = grammar({
       choice(
         prec.left(8, seq($._expression, choice(">", ">=", "<", "<="), $._expression)),
         prec.left(7, seq($._expression, choice("==", "!="), $._expression)),
-        prec.left(6, seq($._expression, "in", $._non_boolean_expression)),
+        prec.left(7, seq($._expression, "in", $._non_boolean_expression)),
         prec.left(5, seq($._expression, "is", $.type)),
         prec.left(4, seq($._expression, "&&", $._expression)),
         prec.left(3, seq($._expression, "||", $._expression)),
@@ -157,15 +146,9 @@ module.exports = grammar({
     ternary_expression: ($) =>
       prec.left(2, seq($._expression, "?", $._expression, ":", $._expression)),
 
-    // any kind of statement
-    _statement: ($) => choice($.variable_declaration, $.variable_attribution, $.return_statement),
-
     // let foo = 1;
     // let bar = get();
     variable_declaration: ($) => seq("let", $.identifier, "=", $._expression, ";"),
-
-    // foo = 2;
-    variable_attribution: ($) => seq($.identifier, "=", $._expression, ";"),
 
     // /databases/{database}/documents
     // /databases/(default)/documents/users/$(request.auth.uid)
@@ -184,12 +167,13 @@ module.exports = grammar({
     // primitive types
     primitives: ($) => choice($.string, $.number, $.boolean, $.list, $.map, $.null),
 
-    // "string"
-    string: () => /'[^']*'|"[^"]*"/,
+    // "string" with CEL escape sequences (\', \", \\, \n, ...)
+    string: () => /'([^'\\]|\\.)*'|"([^"\\]|\\.)*"/,
 
     // 1
     // 2.1
-    number: () => /(\d+|\d+\.\d+)/,
+    // 1e5
+    number: () => /\d+(\.\d+)?([eE][+-]?\d+)?/,
 
     // true
     // false
@@ -216,11 +200,12 @@ module.exports = grammar({
 
     // 1, 2, 3
     // a, b, c
-    _list: ($) => seq($._expression, repeat(seq(",", $._expression))),
+    _list: ($) => seq($._expression, repeat(seq(",", $._expression)), optional(",")),
 
     type: () =>
       choice(
         "bool",
+        "bytes",
         "int",
         "float",
         "number",
@@ -235,7 +220,7 @@ module.exports = grammar({
 
     service_name: () => choice("cloud.firestore", "firebase.storage"),
 
-    segment_identifier: () => prec(0, /[a-zA-Z\s\-_.]+/),
+    segment_identifier: () => prec(0, /[a-zA-Z0-9\-_.]+/),
     identifier: () => prec(0, /[a-zA-Z_][a-zA-Z0-9_]*/),
     comment: () => token(choice(seq("//", /.*/), seq("/*", /[^*]*\*+([^/*][^*]*\*+)*/, "/"))),
   },

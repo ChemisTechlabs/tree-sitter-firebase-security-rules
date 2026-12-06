@@ -2,8 +2,9 @@ rules_version = '2';
 
 // Advanced Cloud Firestore Security Rules example.
 // Exercises: `let` bindings, `return`, list literals, map literals with
-// string keys, the ternary operator, the `is` and `in` operators, and
-// path $(...) interpolation in get()/exists() lookups.
+// string keys, the ternary operator, the `is` and `in` operators, path
+// literals as expressions, path $(...) interpolation in get()/exists()
+// lookups, and condition-less `allow` statements.
 // Reference: https://firebase.google.com/docs/rules/rules-language
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -27,16 +28,23 @@ service cloud.firestore {
       return sizeOk && visibility in ['public', 'private'];
     }
 
-    // Path $(...) interpolation inside an exists() lookup, as in the
+    // Path literal bound with `let`, then passed to exists(); also shows
+    // path $(...) interpolation inside the path literal, as in the
     // official docs example:
-    //   exists(/databases/$(database)/documents/admins/$(userId))
+    //   let adminDatabasePath = /databases/$(database)/documents/admins/$(uid);
     function isBanned(userId) {
-      return exists(/databases/$(database)/documents/bannedUsers/$(userId));
+      let bannedPath = /databases/$(database)/documents/bannedUsers/$(userId);
+      return exists(bannedPath);
     }
 
     match /users/{userId} {
       allow read: if true;
       allow write: if request.auth != null && request.auth.uid == userId && !isBanned(userId);
+    }
+
+    // Condition-less allow: always grants the listed methods.
+    match /public/{docId} {
+      allow get, list;
     }
 
     match /messages/{messageId} {

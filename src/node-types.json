@@ -52,6 +52,10 @@
           "named": true
         },
         {
+          "type": "path",
+          "named": true
+        },
+        {
           "type": "primitives",
           "named": true
         },
@@ -104,10 +108,6 @@
       "types": [
         {
           "type": "return_statement",
-          "named": true
-        },
-        {
-          "type": "variable_attribution",
           "named": true
         },
         {
@@ -178,6 +178,10 @@
           "named": true
         },
         {
+          "type": "path",
+          "named": true
+        },
+        {
           "type": "primitives",
           "named": true
         },
@@ -239,6 +243,10 @@
             "named": true
           },
           {
+            "type": "path",
+            "named": true
+          },
+          {
             "type": "primitives",
             "named": true
           },
@@ -284,6 +292,10 @@
         },
         {
           "type": "parenthesized_expression",
+          "named": true
+        },
+        {
+          "type": "path",
           "named": true
         },
         {
@@ -391,6 +403,10 @@
           "named": true
         },
         {
+          "type": "path",
+          "named": true
+        },
+        {
           "type": "primitives",
           "named": true
         },
@@ -489,6 +505,10 @@
           "named": true
         },
         {
+          "type": "path",
+          "named": true
+        },
+        {
           "type": "primitives",
           "named": true
         },
@@ -548,6 +568,10 @@
         },
         {
           "type": "parenthesized_expression",
+          "named": true
+        },
+        {
+          "type": "path",
           "named": true
         },
         {
@@ -613,6 +637,10 @@
       "required": true,
       "types": [
         {
+          "type": "binary_expression",
+          "named": true
+        },
+        {
           "type": "call_expression",
           "named": true
         },
@@ -621,15 +649,31 @@
           "named": true
         },
         {
+          "type": "index_expression",
+          "named": true
+        },
+        {
           "type": "member_expression",
           "named": true
         },
         {
-          "type": "number",
+          "type": "parenthesized_expression",
           "named": true
         },
         {
-          "type": "parenthesized_expression",
+          "type": "path",
+          "named": true
+        },
+        {
+          "type": "primitives",
+          "named": true
+        },
+        {
+          "type": "ternary_expression",
+          "named": true
+        },
+        {
+          "type": "unary_expression",
           "named": true
         }
       ]
@@ -665,6 +709,10 @@
         },
         {
           "type": "parenthesized_expression",
+          "named": true
+        },
+        {
+          "type": "path",
           "named": true
         },
         {
@@ -716,6 +764,10 @@
         },
         {
           "type": "parenthesized_expression",
+          "named": true
+        },
+        {
+          "type": "path",
           "named": true
         },
         {
@@ -834,6 +886,10 @@
           "named": true
         },
         {
+          "type": "path",
+          "named": true
+        },
+        {
           "type": "primitives",
           "named": true
         },
@@ -886,50 +942,7 @@
           "named": true
         },
         {
-          "type": "primitives",
-          "named": true
-        },
-        {
-          "type": "ternary_expression",
-          "named": true
-        },
-        {
-          "type": "unary_expression",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "variable_attribution",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": true,
-      "types": [
-        {
-          "type": "binary_expression",
-          "named": true
-        },
-        {
-          "type": "call_expression",
-          "named": true
-        },
-        {
-          "type": "identifier",
-          "named": true
-        },
-        {
-          "type": "index_expression",
-          "named": true
-        },
-        {
-          "type": "member_expression",
-          "named": true
-        },
-        {
-          "type": "parenthesized_expression",
+          "type": "path",
           "named": true
         },
         {
@@ -977,6 +990,10 @@
         },
         {
           "type": "parenthesized_expression",
+          "named": true
+        },
+        {
+          "type": "path",
           "named": true
         },
         {
@@ -1118,6 +1135,10 @@
     "named": false
   },
   {
+    "type": "bytes",
+    "named": false
+  },
+  {
     "type": "cloud.firestore",
     "named": false
   },
@@ -1200,11 +1221,11 @@
   },
   {
     "type": "number",
-    "named": true
+    "named": false
   },
   {
     "type": "number",
-    "named": false
+    "named": true
   },
   {
     "type": "path",
@@ -1228,11 +1249,11 @@
   },
   {
     "type": "string",
-    "named": true
+    "named": false
   },
   {
     "type": "string",
-    "named": false
+    "named": true
   },
   {
     "type": "timestamp",

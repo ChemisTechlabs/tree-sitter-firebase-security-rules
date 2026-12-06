@@ -1,0 +1,381 @@
+==================
+condition-less allow statements
+==================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /public/{docId} {
+      allow read;
+      allow read, write;
+    }
+  }
+}
+
+---
+
+(source_file
+  (version_definition
+    (string))
+  (service_definition
+    (service_name)
+    (service_block
+      (match_definition
+        (path
+          (path_segment
+            (segment_identifier))
+          (path_segment
+            (segment_identifier))
+          (path_segment
+            (segment_identifier)))
+        (match_block
+          (match_definition
+            (path
+              (path_segment
+                (segment_identifier))
+              (path_segment
+                (segment_identifier)))
+            (match_block
+              (rule_definition
+                (action))
+              (rule_definition
+                (action)
+                (action)))))))))
+
+==================
+path literals as expressions
+==================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin(uid) {
+      let adminsPath = /databases/$(database)/documents/admins/$(uid);
+      return exists(adminsPath);
+    }
+    match /users/{userId} {
+      allow read: if request.path == /databases/$(database)/documents/users/$(userId) || isAdmin(userId);
+    }
+  }
+}
+
+---
+
+(source_file
+  (version_definition
+    (string))
+  (service_definition
+    (service_name)
+    (service_block
+      (match_definition
+        (path
+          (path_segment
+            (segment_identifier))
+          (path_segment
+            (segment_identifier))
+          (path_segment
+            (segment_identifier)))
+        (match_block
+          (function_definition
+            (identifier)
+            (argument_list
+              (identifier))
+            (function_block
+              (variable_declaration
+                (identifier)
+                (path
+                  (path_segment
+                    (segment_identifier))
+                  (path_segment
+                    (identifier))
+                  (path_segment
+                    (segment_identifier))
+                  (path_segment
+                    (segment_identifier))
+                  (path_segment
+                    (identifier))))
+              (return_statement
+                (call_expression
+                  (identifier)
+                  (parameter_list
+                    (identifier))))))
+          (match_definition
+            (path
+              (path_segment
+                (segment_identifier))
+              (path_segment
+                (segment_identifier)))
+            (match_block
+              (rule_definition
+                (action)
+                (binary_expression
+                  (binary_expression
+                    (member_expression
+                      (identifier)
+                      (identifier))
+                    (path
+                      (path_segment
+                        (segment_identifier))
+                      (path_segment
+                        (identifier))
+                      (path_segment
+                        (segment_identifier))
+                      (path_segment
+                        (segment_identifier))
+                      (path_segment
+                        (identifier))))
+                  (call_expression
+                    (identifier)
+                    (parameter_list
+                      (identifier))))))))))))
+
+==================
+is operator with bytes type and escaped string literals
+==================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /files/{fileId} {
+      allow read: if resource.data.blob is bytes && resource.data.name == 'it\'s "quoted"\n';
+    }
+  }
+}
+
+---
+
+(source_file
+  (version_definition
+    (string))
+  (service_definition
+    (service_name)
+    (service_block
+      (match_definition
+        (path
+          (path_segment
+            (segment_identifier))
+          (path_segment
+            (segment_identifier))
+          (path_segment
+            (segment_identifier)))
+        (match_block
+          (match_definition
+            (path
+              (path_segment
+                (segment_identifier))
+              (path_segment
+                (segment_identifier)))
+            (match_block
+              (rule_definition
+                (action)
+                (binary_expression
+                  (binary_expression
+                    (member_expression
+                      (member_expression
+                        (identifier)
+                        (identifier))
+                      (identifier))
+                    (type))
+                  (binary_expression
+                    (member_expression
+                      (member_expression
+                        (identifier)
+                        (identifier))
+                      (identifier))
+                    (primitives
+                      (string))))))))))))
+
+==================
+number literals with exponents and trailing comma in list
+==================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /stats/{docId} {
+      allow read: if resource.data.ratio > 1e-3 && resource.data.tags == ['a', 'b',];
+    }
+  }
+}
+
+---
+
+(source_file
+  (version_definition
+    (string))
+  (service_definition
+    (service_name)
+    (service_block
+      (match_definition
+        (path
+          (path_segment
+            (segment_identifier))
+          (path_segment
+            (segment_identifier))
+          (path_segment
+            (segment_identifier)))
+        (match_block
+          (match_definition
+            (path
+              (path_segment
+                (segment_identifier))
+              (path_segment
+                (segment_identifier)))
+            (match_block
+              (rule_definition
+                (action)
+                (binary_expression
+                  (binary_expression
+                    (member_expression
+                      (member_expression
+                        (identifier)
+                        (identifier))
+                      (identifier))
+                    (primitives
+                      (number)))
+                  (binary_expression
+                    (member_expression
+                      (member_expression
+                        (identifier)
+                        (identifier))
+                      (identifier))
+                    (primitives
+                      (list
+                        (primitives
+                          (string))
+                        (primitives
+                          (string))))))))))))))
+
+==================
+range expression with computed bounds and division regression
+==================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /lists/{docId} {
+      allow read: if resource.data.items[size() - 1 : size()] == [] && resource.data.a / resource.data.b > 1 % 2;
+    }
+  }
+}
+
+---
+
+(source_file
+  (version_definition
+    (string))
+  (service_definition
+    (service_name)
+    (service_block
+      (match_definition
+        (path
+          (path_segment
+            (segment_identifier))
+          (path_segment
+            (segment_identifier))
+          (path_segment
+            (segment_identifier)))
+        (match_block
+          (match_definition
+            (path
+              (path_segment
+                (segment_identifier))
+              (path_segment
+                (segment_identifier)))
+            (match_block
+              (rule_definition
+                (action)
+                (binary_expression
+                  (binary_expression
+                    (index_expression
+                      (member_expression
+                        (member_expression
+                          (identifier)
+                          (identifier))
+                        (identifier))
+                      (range_expression
+                        (call_expression
+                          (identifier)
+                          (parameter_list))
+                        (primitives
+                          (number))
+                        (call_expression
+                          (identifier)
+                          (parameter_list))))
+                    (primitives
+                      (list)))
+                  (binary_expression
+                    (binary_expression
+                      (member_expression
+                        (member_expression
+                          (identifier)
+                          (identifier))
+                        (identifier))
+                      (member_expression
+                        (member_expression
+                          (identifier)
+                          (identifier))
+                        (identifier)))
+                    (binary_expression
+                      (primitives
+                        (number))
+                      (primitives
+                        (number)))))))))))))
+
+==================
+literal path segments containing digits and list of path literals
+==================
+
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o/v2/files2.json {
+    allow read: if [/b/$(bucket)/o/a, /b/$(bucket)/o/b] == [];
+  }
+}
+
+---
+
+(source_file
+  (version_definition
+    (string))
+  (service_definition
+    (service_name)
+    (service_block
+      (match_definition
+        (path
+          (path_segment
+            (segment_identifier))
+          (path_segment
+            (segment_identifier))
+          (path_segment
+            (segment_identifier))
+          (path_segment
+            (segment_identifier))
+          (path_segment
+            (segment_identifier)))
+        (match_block
+          (rule_definition
+            (action)
+            (binary_expression
+              (primitives
+                (list
+                  (binary_expression
+                    (binary_expression
+                      (path
+                        (path_segment
+                          (segment_identifier))
+                        (path_segment
+                          (identifier)))
+                      (identifier))
+                    (identifier))
+                  (path
+                    (path_segment
+                      (segment_identifier))
+                    (path_segment
+                      (identifier))
+                    (path_segment
+                      (segment_identifier))
+                    (path_segment
+                      (segment_identifier)))))
+              (primitives
+                (list)))))))))

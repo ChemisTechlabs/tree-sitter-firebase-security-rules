@@ -91,7 +91,7 @@ service cloud.firestore {
                     (number)))))))))))
 
 ==================
-let, variable attribution and return statements
+let declarations and return statements (v2 functions end with return)
 ==================
 
 rules_version = '2';
@@ -99,7 +99,6 @@ service cloud.firestore {
   function f(x) {
     let a = 1;
     let b = get(/databases/$(x)/documents);
-    a = 2;
     return a + b;
   }
   match /databases/{database}/documents {
@@ -136,10 +135,6 @@ service cloud.firestore {
                     (identifier))
                   (path_segment
                     (segment_identifier))))))
-          (variable_attribution
-            (identifier)
-            (primitives
-              (number)))
           (return_statement
             (binary_expression
               (identifier)
@@ -163,4 +158,3 @@ service cloud.firestore {
                     (number))))
               (primitives
                 (number)))))))))
-
