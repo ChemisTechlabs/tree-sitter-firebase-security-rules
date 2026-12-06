@@ -45,3 +45,20 @@ zig-out/
 *.tar.gz
 *.tgz
 *.zip
+
+# Editor and agent dot directories (personal per-user config; see AGENTS.md)
+.zed/
+.vscode/
+.idea/
+.vibe/
+.aidirectory/
+.claude/
+.cursor/
+.windsurf/
+.copilot/
+
+# OS and tool caches
+.DS_Store
+*.log
+.cache/
+.jj/
