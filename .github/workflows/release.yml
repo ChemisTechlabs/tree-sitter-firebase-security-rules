@@ -1,0 +1,56 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  # CI does not run on tag pushes, so the release pipeline gates itself:
+  # wasm and release only start after the same `just check` CI runs passes.
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm install
+      - name: Install just
+        uses: taiki-e/install-action@v2
+        with:
+          tool: just
+      - name: Run all checks (same `just check` recipe as CI)
+        run: just check
+
+  wasm:
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm install
+      - run: npx tree-sitter build --wasm
+      - uses: actions/upload-artifact@v6
+        with:
+          name: tree-sitter-firebase-rules.wasm
+          path: tree-sitter-firebase-rules.wasm
+
+  release:
+    needs: wasm
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v6
+        with:
+          name: tree-sitter-firebase-rules.wasm
+      - name: Create GitHub release from CHANGELOG
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v v="$version" 'BEGIN{p="^## \\[" v "\\]"} $0 ~ p {f=1} /^## \[/ && $0 !~ p {f=0} f' CHANGELOG.md > release-notes.md
+          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file release-notes.md tree-sitter-firebase-rules.wasm
