@@ -42,7 +42,7 @@ bump level:
     mv tree-sitter.json.tmp tree-sitter.json
     jq --tab --arg v "$new" '.version = $v' package.json > package.json.tmp
     mv package.json.tmp package.json
-    for f in Cargo.toml pyproject.toml; do
+    for f in Cargo.toml; do
         sed -e 's/^version = .*/version = "'"$new"'"/' "$f" > "$f.tmp"
         mv "$f.tmp" "$f"
     done
@@ -101,18 +101,22 @@ test: lint-queries lint-grammar fmt-check-grammar
 bindings:
     ./scripts/generate-bindings.sh
 
-# Push with jj. jj git push does not run git hooks (jj-vcs/jj#405), so run
-# the pre-commit pre-push stage manually first; with no pushed refs on stdin
-# it validates every local v* tag not yet on the remote. Usage: just push [jj git push args...]
+# Push with jj. jj does not run git hooks (jj-vcs/jj#405), so validate every
+# local v* tag not yet on the remote with the release gate before pushing.
+# Usage: just push [jj git push args...]
 push *ARGS:
     #!/usr/bin/env bash
     set -euo pipefail
-    pre-commit run check-release-tags --hook-stage pre-push < /dev/null
+    for t in $(git tag -l 'v*'); do
+        if ! git ls-remote --exit-code origin "refs/tags/$t" >/dev/null 2>&1; then
+            ./scripts/check-release.sh "$t"
+        fi
+    done
     jj git push {{ARGS}}
 
 # All CI gates in one recipe, using the npm-pinned tree-sitter CLI.
-# .github/workflows/ci.yml and the pre-commit pre-push hook both run `just check`
-# so the pipeline and the push hook can never drift apart.
+# .github/workflows/ci.yml and `just push` both run `just check` so the
+# pipeline and the push gate can never drift apart.
 check: lint-queries lint-grammar fmt-check-grammar
     npx tree-sitter generate
     git diff --stat --exit-code -- src/
