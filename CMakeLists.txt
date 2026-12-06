@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.13)
 
 project(tree-sitter-firebase-rules
-        VERSION "0.2.0"
+        VERSION "1.0.0"
         DESCRIPTION "Firebase Security Rules Grammar"
         HOMEPAGE_URL "https://github.com/ChemisTechlabs/tree-sitter-firebase-security-rules"
         LANGUAGES C)

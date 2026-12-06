@@ -6,6 +6,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-06
+
 ### Added
 
 - CI workflow (`.github/workflows/ci.yml`) running `just check` on pushes to main, `v*` tags and pull requests
@@ -16,16 +18,29 @@ versions follow [Semantic Versioning](https://semver.org/).
 - `examples/` with sample `.rules` files and `test/corpus/` corpus tests
 - `test/bench/bench.sh` parse-rate benchmark over `examples/` (zero ERROR/MISSING percentage plus bytes/ms)
 - `oxlint` and `oxfmt` devDependencies backing the AGENTS.md lint/format gates
+- Grammar: condition-less `allow` statements (`allow read;`) per the official rules language reference
+- Grammar: path literals as expressions (`let p = /databases/$(database)/documents/admins/$(uid); exists(p)`), including lists of paths and mixed call arguments
+- Grammar: `bytes` type for the `is` operator, per the official reference type list
+- Grammar: escape sequences in string literals (`\'`, `\"`, `\\`, `\n`, ...)
+- Grammar: exponent number literals (`1e5`, `1.5e-3`)
+- Grammar: trailing commas in list literals (`[1, 2,]`)
+- Grammar: digits in literal path segments (`match /v2/files` previously failed to parse)
+- Queries: highlights for `let` bindings and path segments (literal segments as `@string`, `{wildcard}` names as `@variable`), parenthesis pairs in `brackets.scm`, and `@indent` for lists, maps and parenthesized expressions
 
 ### Changed
 
 - Bump dependencies and pin `tree-sitter-cli` to `^0.25.10` (ABI 15 line, aligned with the sibling grammars), with the `tree-sitter` peer dependency aligned to `^0.25.0`
-- Sync the version and license manifests to `0.2.0` / `BSD-3-Clause` across `tree-sitter.json`, `package.json`, `Cargo.toml`, `Makefile` and `CMakeLists.txt`
+- Sync the version and license manifests to `1.0.0` / `BSD-3-Clause` across `tree-sitter.json`, `package.json`, `Cargo.toml`, `Makefile` and `CMakeLists.txt`
+- Grammar: `in` operator moved to the equality precedence level, matching CEL relation precedence
+- Grammar: range bounds (`list[start:end]`) accept arbitrary non-boolean expressions (e.g. `list[size() - 1 : size()]`)
+- Grammar: function bodies restricted to `let` bindings followed by a single `return`, per rules v2; the invalid `variable_attribution` statement (`x = 2;`) is no longer accepted
+- Queries: `@function.member` split into `@function.call` (call targets) and `@property` (member access); `allow` actions highlighted as `@keyword` instead of `@constant`; `:` moved to `@punctuation.delimiter`
 
 ### Fixed
 
 - Grammar: allow multiple comma-separated arguments in function definitions (`function f(a, b)` previously failed to parse)
 - Grammar: allow string keys throughout map literals (not just the first key)
+- Queries: outline no longer skips single-action `allow` statements (the action-list pattern required a comma)
 
 ## [0.2.0] - 2025-05-13
 

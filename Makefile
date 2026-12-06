@@ -4,7 +4,7 @@ endif
 
 LANGUAGE_NAME := tree-sitter-firebase-rules
 HOMEPAGE_URL := https://github.com/ChemisTechlabs/tree-sitter-firebase-security-rules
-VERSION := 0.2.0
+VERSION := 1.0.0
 
 # repository
 SRC_DIR := src
