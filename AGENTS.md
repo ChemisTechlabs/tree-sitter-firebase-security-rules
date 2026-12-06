@@ -40,7 +40,4 @@ The latest GitHub release must always mirror the latest `v*` tag and its CHANGEL
 
 ## Push Hooks
 
-Release checks live in one place, `scripts/check-release.sh <tag>` (tag points at HEAD, CHANGELOG section and all manifests match the tag version, and `just check` passes — the exact recipe CI runs). It is invoked from both push paths so they always match:
-
-- `git push` → the pre-commit `pre-push` stage (`.pre-commit-config.yaml`, via `scripts/pre-push-check.sh`) calls the script for every pushed `v*` tag. Enable once per clone: `pre-commit install --hook-type pre-push`
-- `jj git push` → jj does not run git hooks (jj-vcs/jj#405); use `just push [args...]`, which runs the same pre-commit pre-push hook manually (validating every not-yet-remote `v*` tag) before delegating to `jj git push`.
+Release checks live in one place, `scripts/check-release.sh <tag>` (tag points at HEAD, CHANGELOG section and all manifests match the tag version, and `just check` passes — the exact recipe CI runs). This project uses jj, which does not run git hooks (jj-vcs/jj#405), so there are no git hook integrations; use `just push [args...]`, which validates every not-yet-remote `v*` tag with that script before delegating to `jj git push`.
