@@ -1,0 +1,33 @@
+rules_version = '2';
+
+// Cloud Firestore Security Rules example.
+// Reference: https://firebase.google.com/docs/firestore/security/get-started
+// Language:   https://firebase.google.com/docs/rules/rules-language
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // True if the request comes from an authenticated user.
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // True if the caller owns the resource or has the 'admin' role.
+    // NOTE: multi-argument function definition (valid per the official
+    // rules language spec: "a function ... takes zero or more arguments").
+    function isOwnerOrAdmin(postId, role) {
+      return request.auth.uid == postId || role == 'admin';
+    }
+
+    // Each user manages their own profile document.
+    match /users/{userId} {
+      allow read: if true;
+      allow create, update, delete: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Anyone can read posts; only signed-in owners or admins can write them.
+    match /posts/{postId} {
+      allow read: if true;
+      allow write: if isSignedIn() && isOwnerOrAdmin(postId, request.auth.token.role);
+    }
+  }
+}

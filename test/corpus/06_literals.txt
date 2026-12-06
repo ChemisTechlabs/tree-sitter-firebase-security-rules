@@ -1,0 +1,94 @@
+==================
+list and map literals with string keys
+==================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function f() {
+      let l = [1, 2, 3];
+      let empty = [];
+      let m = {"a": 1, "b": 2, "c": "three"};
+      let emptyMap = {};
+      return m;
+    }
+    match /users/{userId} {
+      allow read: if f()["a"] == 1;
+    }
+  }
+}
+
+---
+
+(source_file
+  (version_definition
+    (string))
+  (service_definition
+    (service_name)
+    (service_block
+      (match_definition
+        (path
+          (path_segment
+            (segment_identifier))
+          (path_segment
+            (segment_identifier))
+          (path_segment
+            (segment_identifier)))
+        (match_block
+          (function_definition
+            (identifier)
+            (argument_list)
+            (function_block
+              (variable_declaration
+                (identifier)
+                (primitives
+                  (list
+                    (primitives
+                      (number))
+                    (primitives
+                      (number))
+                    (primitives
+                      (number)))))
+              (variable_declaration
+                (identifier)
+                (primitives
+                  (list)))
+              (variable_declaration
+                (identifier)
+                (primitives
+                  (map
+                    (key_value
+                      key: (string)
+                      value: (primitives
+                        (number))
+                      key: (string)
+                      value: (primitives
+                        (number))
+                      key: (string)
+                      value: (primitives
+                        (string))))))
+              (variable_declaration
+                (identifier)
+                (primitives
+                  (map)))
+              (return_statement
+                (identifier))))
+          (match_definition
+            (path
+              (path_segment
+                (segment_identifier))
+              (path_segment
+                (segment_identifier)))
+            (match_block
+              (rule_definition
+                (action)
+                (binary_expression
+                  (index_expression
+                    (call_expression
+                      (identifier)
+                      (parameter_list))
+                    (primitives
+                      (string)))
+                  (primitives
+                    (number)))))))))))
+

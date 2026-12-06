@@ -1,0 +1,46 @@
+==================
+rules_version and service cloud.firestore with nested match blocks
+==================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId} {
+      allow read: if request.auth != null;
+    }
+  }
+}
+
+---
+
+(source_file
+  (version_definition
+    (string))
+  (service_definition
+    (service_name)
+    (service_block
+      (match_definition
+        (path
+          (path_segment
+            (segment_identifier))
+          (path_segment
+            (segment_identifier))
+          (path_segment
+            (segment_identifier)))
+        (match_block
+          (match_definition
+            (path
+              (path_segment
+                (segment_identifier))
+              (path_segment
+                (segment_identifier)))
+            (match_block
+              (rule_definition
+                (action)
+                (binary_expression
+                  (member_expression
+                    (identifier)
+                    (identifier))
+                  (primitives
+                    (null)))))))))))
+

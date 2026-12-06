@@ -1,0 +1,21 @@
+rules_version = '2';
+
+// Cloud Storage for Firebase Security Rules example.
+// Reference: https://firebase.google.com/docs/storage/security/get-started
+// Conditions: https://firebase.google.com/docs/storage/security/rules-conditions
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // Catch-all: public reads; writes limited to signed-in users uploading
+    // images smaller than 5MB (same condition as the official docs example).
+    match /{allPaths=**} {
+      allow read: if true;
+      allow write: if request.auth != null && request.resource.size < 5 * 1024 * 1024 && request.resource.contentType.matches('image/.*');
+    }
+
+    // Users can only write to their own avatar folder.
+    match /avatars/{userId}/{fileName} {
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}

@@ -1,0 +1,158 @@
+==================
+allow with complex expressions (&&, ||, ==, !=, >, <, is, in, ternary, member, call, index)
+==================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /items/{itemId} {
+      allow read: if request.auth != null && request.auth.uid == resource.data.owner || isAdmin();
+      allow read: if resource.data.count > 10 && resource.data.count < 100;
+      allow read: if resource.data.type is string;
+      allow read: if "admin" in request.auth.token.roles;
+      allow read: if request.auth != null ? resource.data.public == true : false;
+      allow read: if resource.data.tags[0] == "x";
+      allow read: if request.resource.data.metadata.get("key") != null;
+    }
+  }
+}
+
+---
+
+(source_file
+  (version_definition
+    (string))
+  (service_definition
+    (service_name)
+    (service_block
+      (match_definition
+        (path
+          (path_segment
+            (segment_identifier))
+          (path_segment
+            (segment_identifier))
+          (path_segment
+            (segment_identifier)))
+        (match_block
+          (match_definition
+            (path
+              (path_segment
+                (segment_identifier))
+              (path_segment
+                (segment_identifier)))
+            (match_block
+              (rule_definition
+                (action)
+                (binary_expression
+                  (binary_expression
+                    (binary_expression
+                      (member_expression
+                        (identifier)
+                        (identifier))
+                      (primitives
+                        (null)))
+                    (binary_expression
+                      (member_expression
+                        (member_expression
+                          (identifier)
+                          (identifier))
+                        (identifier))
+                      (member_expression
+                        (member_expression
+                          (identifier)
+                          (identifier))
+                        (identifier))))
+                  (call_expression
+                    (identifier)
+                    (parameter_list))))
+              (rule_definition
+                (action)
+                (binary_expression
+                  (binary_expression
+                    (member_expression
+                      (member_expression
+                        (identifier)
+                        (identifier))
+                      (identifier))
+                    (primitives
+                      (number)))
+                  (binary_expression
+                    (member_expression
+                      (member_expression
+                        (identifier)
+                        (identifier))
+                      (identifier))
+                    (primitives
+                      (number)))))
+              (rule_definition
+                (action)
+                (binary_expression
+                  (member_expression
+                    (member_expression
+                      (identifier)
+                      (identifier))
+                    (identifier))
+                  (type)))
+              (rule_definition
+                (action)
+                (binary_expression
+                  (primitives
+                    (string))
+                  (member_expression
+                    (member_expression
+                      (member_expression
+                        (identifier)
+                        (identifier))
+                      (identifier))
+                    (identifier))))
+              (rule_definition
+                (action)
+                (ternary_expression
+                  (binary_expression
+                    (member_expression
+                      (identifier)
+                      (identifier))
+                    (primitives
+                      (null)))
+                  (binary_expression
+                    (member_expression
+                      (member_expression
+                        (identifier)
+                        (identifier))
+                      (identifier))
+                    (primitives
+                      (boolean)))
+                  (primitives
+                    (boolean))))
+              (rule_definition
+                (action)
+                (binary_expression
+                  (index_expression
+                    (member_expression
+                      (member_expression
+                        (identifier)
+                        (identifier))
+                      (identifier))
+                    (primitives
+                      (number)))
+                  (primitives
+                    (string))))
+              (rule_definition
+                (action)
+                (binary_expression
+                  (member_expression
+                    (member_expression
+                      (member_expression
+                        (member_expression
+                          (identifier)
+                          (identifier))
+                        (identifier))
+                      (identifier))
+                    (call_expression
+                      (identifier)
+                      (parameter_list
+                        (primitives
+                          (string)))))
+                  (primitives
+                    (null)))))))))))
+
