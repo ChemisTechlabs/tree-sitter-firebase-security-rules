@@ -5,6 +5,14 @@
 //!
 //! ```
 //! let code = r#"
+//! rules_version = '2';
+//! service cloud.firestore {
+//!   match /databases/{database}/documents {
+//!     match /users/{userId} {
+//!       allow read: if true;
+//!     }
+//!   }
+//! }
 //! "#;
 //! let mut parser = tree_sitter::Parser::new();
 //! let language = tree_sitter_firebase_rules::LANGUAGE;
@@ -20,7 +28,7 @@
 
 use tree_sitter_language::LanguageFn;
 
-extern "C" {
+unsafe extern "C" {
     fn tree_sitter_firebase_rules() -> *const ();
 }
 
